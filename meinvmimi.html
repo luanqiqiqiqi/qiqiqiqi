@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <!-- 适配移动端设备 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>周某页面</title>
+    <style>
+        /* 重置默认样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* 页面主体样式 */
+        body {
+            min-height: 100vh;
+            background-color: #f5f5f5;
+            /* 让100个周某居中排列并自动换行 */
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            gap: 15px; /* 文字之间的间距 */
+            overflow: hidden; /* 隐藏溢出，避免滚动条影响游荡元素 */
+        }
+
+        /* 普通周某文字样式 */
+        .zhou {
+            /* 响应式字体大小：手机上2rem，大屏上最大4rem，随宽度自适应 */
+            font-size: clamp(2rem, 5vw, 4rem);
+            font-weight: bold;
+            /* 防止文字选中影响体验 */
+            user-select: none;
+        }
+
+        /* 游荡的废物周某样式 */
+        .float-zhou {
+            position: fixed;
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: bold;
+            user-select: none;
+            /* 避免遮挡普通周某的点击/选择（可选） */
+            pointer-events: none;
+            /* 保证游荡元素在最上层 */
+            z-index: 9999;
+        }
+    </style>
+</head>
+<body>
+    <script>
+        // 生成随机颜色（RGB格式）
+        function getRandomColor() {
+            const r = Math.floor(Math.random() * 256);
+            const g = Math.floor(Math.random() * 256);
+            const b = Math.floor(Math.random() * 256);
+            return `rgb(${r}, ${g}, ${b})`;
+        }
+
+        // 1. 生成100个周某
+        const createZhou = () => {
+            for (let i = 0; i < 100; i++) {
+                const span = document.createElement('span');
+                span.className = 'zhou';
+                span.textContent = '周某';
+                span.style.color = getRandomColor();
+                document.body.appendChild(span);
+            }
+        };
+
+        // 2. 生成4个游荡的废物周某
+        const createFloatZhou = () => {
+            const floatCount = 4; // 游荡元素数量
+            const floatElements = []; // 存储游荡元素的信息
+
+            // 创建游荡元素
+            for (let i = 0; i < floatCount; i++) {
+                const div = document.createElement('div');
+                div.className = 'float-zhou';
+                div.textContent = '废物周某';
+                div.style.color = getRandomColor();
+
+                // 初始位置：随机在页面内，避免超出可视区域
+                const initX = Math.random() * (window.innerWidth - 200);
+                const initY = Math.random() * (window.innerHeight - 100);
+                div.style.left = `${initX}px`;
+                div.style.top = `${initY}px`;
+
+                document.body.appendChild(div);
+
+                // 随机速度：x和y方向的速度范围为-3到3px/帧（正负表示方向）
+                const dx = (Math.random() - 0.5) * 6;
+                const dy = (Math.random() - 0.5) * 6;
+
+                // 存储元素信息
+                floatElements.push({
+                    elem: div,
+                    x: initX,
+                    y: initY,
+                    dx: dx,
+                    dy: dy
+                });
+            }
+
+            // 动画函数：更新游荡元素位置，边界反弹
+            const animate = () => {
+                floatElements.forEach(item => {
+                    // 更新位置
+                    item.x += item.dx;
+                    item.y += item.dy;
+
+                    // 获取元素宽高
+                    const elemWidth = item.elem.offsetWidth;
+                    const elemHeight = item.elem.offsetHeight;
+
+                    // 左右边界检测：碰到后反向
+                    if (item.x < 0 || item.x > window.innerWidth - elemWidth) {
+                        item.dx = -item.dx;
+                    }
+
+                    // 上下边界检测：碰到后反向
+                    if (item.y < 0 || item.y > window.innerHeight - elemHeight) {
+                        item.dy = -item.dy;
+                    }
+
+                    // 应用新位置
+                    item.elem.style.left = `${item.x}px`;
+                    item.elem.style.top = `${item.y}px`;
+                });
+
+                // 持续动画
+                requestAnimationFrame(animate);
+            };
+
+            // 启动动画
+            animate();
+
+            // 监听窗口大小变化，重新计算边界（可选，优化体验）
+            window.addEventListener('resize', () => {
+                floatElements.forEach(item => {
+                    item.x = Math.min(item.x, window.innerWidth - item.elem.offsetWidth);
+                    item.y = Math.min(item.y, window.innerHeight - item.elem.offsetHeight);
+                });
+            });
+        };
+
+        // 初始化执行
+        createZhou();
+        createFloatZhou();
+    </script>
+</body>
+</html>
